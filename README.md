@@ -17,6 +17,7 @@
 - [4. Keystroke Injection & Pentesting](#4-keystroke-injection--pentesting)
 - [5. Off-Grid Comms, Physics & Covert Tools](#5-off-grid-comms-physics--covert-tools)
 - [Known Gaps](#known-gaps-no-mature-open-source-project-found)
+- [Related Third-Party Repos](#related-third-party-repos)
 - [Contributing](#contributing)
 
 ---
@@ -169,7 +170,7 @@ Because not every ESP32 project needs to be an attack tool — play Game Boy, NE
 | # | Project | Repository | Core Feature |
 |---|---------|------------|---------------|
 | 41 | Off-Grid Text Communicator | [meshtastic/firmware](https://github.com/meshtastic/firmware) | Encrypted LoRa mesh text network, miles of range without cell towers |
-| 42 | NOAA Weather Satellite Decoder | No native ESP32 decoder. Related hardware: [ESPARGOS](https://github.com/ESPARGOS); software decode: [martinber/noaa-apt](https://github.com/martinber/noaa-apt) | ESP32 can only capture demodulated 137MHz audio — decoding still needs desktop/SDR software |
+| 42 | NOAA Weather Satellite Decoder | No turnkey ESP32 decoder yet, but [ESPARGOS/esp-sdr](https://github.com/ESPARGOS/esp-sdr) now makes an ESP32 itself a receive-only SDR front-end covering 100–6000 MHz (including 137 MHz APT); decoding still happens off-chip via the browser viewer or GNU Radio. Software decoder: [martinber/noaa-apt](https://github.com/martinber/noaa-apt) | See [Related Third-Party Repos](#related-third-party-repos) |
 | 43 | APRS Ham Radio Tracker | [lora-aprs/LoRa_APRS_Tracker](https://github.com/lora-aprs/LoRa_APRS_Tracker) | See [Featured](#-featured-projects) |
 | 44 | Disaster Mesh Emergency Beacon | [meshtastic/firmware](https://github.com/meshtastic/firmware), [Call-for-Code/ClusterDuck-Protocol](https://github.com/Call-for-Code/ClusterDuck-Protocol), [sudomesh/disaster-radio](https://github.com/sudomesh/disaster-radio) | ClusterDuck Protocol (IBM Call for Code) is purpose-built for disaster mesh + captive-portal SOS |
 | 45 | Silent Ultrasonic Mic Commander | [USSLab/DolphinAttack](https://github.com/USSLab/DolphinAttack) | Official DolphinAttack research code (not ESP32-native; unmaintained since 2021) |
@@ -192,20 +193,37 @@ A handful of items from the original list have **no mature, reusable open-source
 | 14 | Remote Horn & Light Trigger | Depends on proprietary BCM protocols |
 | 18 | Smart Lock Jammer | Active 2.4 GHz jamming is illegal in most countries |
 | 19 | Tamper Switch Bypass Logger | Too generic (plain GPIO interrupt logging) to form a named project |
-| 42 | NOAA Weather Satellite Decoder | ESP32 lacks the RF front-end to demodulate 137 MHz AM on its own |
+| 42 | NOAA Weather Satellite Decoder | *Partially closed* — [ESPARGOS/esp-sdr](https://github.com/ESPARGOS/esp-sdr) (Dec 2026) uses an undocumented debug path on ESP32 radios to capture raw I/Q, turning a stock ESP32 into an SDR front-end on its own; full APT decode still needs companion software |
 | 46 | Laser Audio Listener | Purely analog/optical circuit; no ESP32 firmware implementation found |
 
 If you know of a project that fills one of these gaps, please open a PR!
 
 ---
 
-## Related Three-Party Repos
+## Related Third-Party Repos
 
-| Project | Repository | Note |
-|---------|-----------|------|
-| ESP32 iPhone Agent | [onehumanbeing/esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent) | Community-contributed, not individually verified against the list above |
-| ESP32 eUICC | [cyyself/esp32-euicc](https://github.com/cyyself/esp32-euicc) | ESP32 eUICC (eSIM) implementation |
-| ESPARGOS | [ESPARGOS](https://github.com/ESPARGOS) | Ultra-low-cost multi-antenna WiFi channel sounder built from several ESP32s — related to items #1 and #42 |
+Three more ESP32 projects that don't map onto a single item in the list above, but push the hardware in directions worth knowing about.
+
+### [ESP32 iPhone Agent](https://github.com/onehumanbeing/esp32-iphone-agent)
+<img src="https://raw.githubusercontent.com/onehumanbeing/esp32-iphone-agent/main/docs/images/demo.gif" width="260" alt="ESP32 iPhone Agent completing a Duolingo lesson unattended"/>
+
+An AI agent that drives a **real, unmodified iPhone** — no jailbreak, no Mac, no Xcode. A ~$7 ESP32-S3 board is the agent's eyes (reads the screen over AirPlay/H.264) and hands (sends taps/swipes as USB or Bluetooth HID through AssistiveTouch).
+- **Core features**: AirPlay screen capture over Wi-Fi, USB/BLE HID input injection, an on-device vision-grounding model (`Manina-4B-HD-1.0`, open-weight) that locates UI elements and plans actions, step recording/replay, works on iOS 16.4+ and Android 6.0+.
+- **Highlights**: MIT licensed; covered by Hackaday and Digital Trends; demo above shows the agent completing a Duolingo lesson fully unattended at 8× speed.
+
+### [ESP32 eUICC](https://github.com/cyyself/esp32-euicc)
+<img src="https://raw.githubusercontent.com/cyyself/esp32-euicc/master/docs/images/esp32-euicc-nekokolpa2.jpg" width="320" alt="ESP32-S3 wired to a SIM adapter, managed over BLE by NekokoLPA2"/>
+
+Firmware that turns an ESP32-S3 into a **consumer eUICC** (GSMA SGP.22 v2.2.2) — wire it to a phone's SIM contacts and any LPA can download, enable, and delete eSIM profiles on it like a real eSIM chip.
+- **Core features**: Full ISO 7816-3 smart-card interface, USIM/ISIM/CSIM support, Remote SIM Provisioning (profile download, SCP03t, OTA via SMS-PP), manageable simultaneously over the SIM contacts, USB CCID, and Bluetooth LE (compatible with NekokoLPA2, BLE-eSIM, 9eSIM).
+- **Highlights**: Ships the public GSMA SGP.26 test certificates for safe experimentation; Rust `no_std` core shared between firmware and host-side Python test suite; optional Java Card applet runtime.
+
+### [ESP-SDR (ESPARGOS)](https://github.com/ESPARGOS/esp-sdr)
+<img src="https://raw.githubusercontent.com/ESPARGOS/esp-web-sdr/main/docs/spectrum-demo.jpg" width="420" alt="ESP-WebSDR live spectrum and waterfall in the browser"/>
+
+Turns the Wi-Fi/Bluetooth radio **already inside an ordinary ESP32** into a receive-only software-defined radio — no extra SDR hardware required.
+- **Core features**: Captures raw I/Q samples via an undocumented debug path that bypasses the fixed-function WiFi modem; tunable 100–6000 MHz (PLL lock range centers around 2.4/5 GHz); on-chip FFT spectrum mode; browser-based flashing and live waterfall viewer ([ESP-WebSDR](https://github.com/ESPARGOS/esp-web-sdr), screenshot above) over WebSerial/WebUSB — works even in Chrome on Android.
+- **Highlights**: Supports nearly every ESP32 variant (original ESP32 through C2/C3/C5/C6/C61/H2/S2/S3); for continuous streaming into Gqrx/GNU Radio use companion project [SoapyESPSDR](https://github.com/ESPARGOS/SoapyESPSDR); directly relevant to item **#1** (WiFi CSI sensing) and **#42** (satellite/APT reception) above — see the updated note there.
 
 ---
 

@@ -17,6 +17,7 @@
 - [四、按键注入与渗透测试](#四按键注入与渗透测试)
 - [五、离网通信、物理与隐蔽工具](#五离网通信物理与隐蔽工具)
 - [未找到开源项目的条目](#未找到开源项目的条目)
+- [第三方相关仓库](#第三方相关仓库)
 - [贡献指南](#贡献指南)
 
 ---
@@ -169,7 +170,7 @@ PIR 触发拍照,照片直接推送到私人 Telegram 机器人——无需云�
 | # | 项目 | 开源地址 | 核心功能 |
 |---|------|----------|----------|
 | 41 | Off-Grid Text Communicator | [meshtastic/firmware](https://github.com/meshtastic/firmware) | 加密 LoRa 网状文本通信,无需基站,覆盖数公里 |
-| 42 | NOAA Weather Satellite Decoder | 无 ESP32 原生解码器;相关硬件 [ESPARGOS](https://github.com/ESPARGOS);软件解码 [martinber/noaa-apt](https://github.com/martinber/noaa-apt) | ESP32 只能采集解调后的 137MHz 音频,解码仍需桌面/SDR 软件 |
+| 42 | NOAA Weather Satellite Decoder | 还没有"一步到位"的 ESP32 解码器,但 [ESPARGOS/esp-sdr](https://github.com/ESPARGOS/esp-sdr) 已经能让 ESP32 自己变成覆盖 100–6000MHz(含 137MHz APT 频段)的纯接收 SDR 前端;解码仍需浏览器查看器或 GNU Radio 在端外完成。软件解码器:[martinber/noaa-apt](https://github.com/martinber/noaa-apt) | 详见[第三方相关仓库](#第三方相关仓库) |
 | 43 | APRS Ham Radio Tracker | [lora-aprs/LoRa_APRS_Tracker](https://github.com/lora-aprs/LoRa_APRS_Tracker) | 见[精选项目](#-精选重点项目) |
 | 44 | Disaster Mesh Emergency Beacon | [meshtastic/firmware](https://github.com/meshtastic/firmware)、[Call-for-Code/ClusterDuck-Protocol](https://github.com/Call-for-Code/ClusterDuck-Protocol)、[sudomesh/disaster-radio](https://github.com/sudomesh/disaster-radio) | ClusterDuck Protocol(IBM Call for Code 孵化)专为灾难应急 Mesh + Captive Portal SOS 门户设计 |
 | 45 | Silent Ultrasonic Mic Commander | [USSLab/DolphinAttack](https://github.com/USSLab/DolphinAttack) | DolphinAttack 论文官方代码(非 ESP32 原生,2021 年后未维护) |
@@ -192,7 +193,7 @@ PIR 触发拍照,照片直接推送到私人 Telegram 机器人——无需云�
 | 14 | Remote Horn & Light Trigger(远程喇叭/灯光触发) | 依赖车身控制模块(BCM)的私有协议 |
 | 18 | Smart Lock Jammer(智能锁干扰器) | 主动 2.4GHz 干扰在大多数国家违法 |
 | 19 | Tamper Switch Bypass Logger(防拆开关绕过记录器) | 过于通用(普通 GPIO 中断记录),未形成独立命名项目 |
-| 42 | NOAA Weather Satellite Decoder(气象卫星解码) | ESP32 本身缺乏解调 137MHz AM 信号所需的 RF 前端 |
+| 42 | NOAA Weather Satellite Decoder(气象卫星解码) | *已部分解决* —— [ESPARGOS/esp-sdr](https://github.com/ESPARGOS/esp-sdr)(2026年12月发布)利用 ESP32 射频模块里一条未公开的调试路径直接采集原始 I/Q,让一颗普通 ESP32 自己就能当 SDR 前端;完整 APT 解码仍需配套软件完成 |
 | 46 | Laser Audio Listener(激光窃听器) | 纯模拟/光学电路,未发现任何 ESP32 固件实现 |
 
 如果你知道能填补上述空白的项目,欢迎提交 PR!
@@ -201,11 +202,28 @@ PIR 触发拍照,照片直接推送到私人 Telegram 机器人——无需云�
 
 ## 第三方相关仓库
 
-| 项目 | 开源地址 | 说明 |
-|------|----------|------|
-| ESP32 iPhone Agent | [onehumanbeing/esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent) | 社区贡献,未逐一与上方清单核实对应关系 |
-| ESP32 eUICC | [cyyself/esp32-euicc](https://github.com/cyyself/esp32-euicc) | ESP32 eUICC(eSIM)相关实现 |
-| ESPARGOS | [ESPARGOS](https://github.com/ESPARGOS) | 基于多片 ESP32 的超低成本 WiFi 多天线信道探测系统,与条目 #1、#42 的概念相关 |
+另外三个不太好归到清单某一条里、但值得单独认识的 ESP32 项目——都已逐个核实过仓库内容。
+
+### [ESP32 iPhone Agent](https://github.com/onehumanbeing/esp32-iphone-agent)
+<img src="https://raw.githubusercontent.com/onehumanbeing/esp32-iphone-agent/main/docs/images/demo.gif" width="260" alt="ESP32 iPhone Agent 无人值守完成 Duolingo 课程"/>
+
+一个能操作**真实、未越狱 iPhone** 的 AI Agent——不需要越狱、不需要 Mac、不需要 Xcode。一块约 $7 的 ESP32-S3 板子就是它的"眼睛"(通过 AirPlay/H.264 读取屏幕画面)和"手"(通过 USB 或蓝牙 HID、借助辅助触控发送点击/滑动)。
+- **核心功能**:基于 WiFi 的 AirPlay 屏幕捕获、USB/BLE HID 输入注入、板载视觉定位模型(开源权重 `Manina-4B-HD-1.0`)负责定位 UI 元素并规划动作、支持步骤录制/回放,兼容 iOS 16.4+ 和 Android 6.0+。
+- **亮点**:MIT 协议开源;被 Hackaday、Digital Trends 等媒体报道过;上方动图展示的是 Agent 以 8 倍速、全程无人干预完成一节 Duolingo 课程。
+
+### [ESP32 eUICC](https://github.com/cyyself/esp32-euicc)
+<img src="https://raw.githubusercontent.com/cyyself/esp32-euicc/master/docs/images/esp32-euicc-nekokolpa2.jpg" width="320" alt="ESP32-S3 接到 SIM 卡座,通过 NekokoLPA2 蓝牙管理"/>
+
+把 ESP32-S3 变成一张**消费级 eUICC**(符合 GSMA SGP.22 v2.2.2 规范)——接到手机的 SIM 触点上,任意一个 LPA 客户端都能像操作真实 eSIM 芯片一样,从 SM-DP+ 下载、启用、删除套餐。
+- **核心功能**:完整 ISO 7816-3 智能卡接口、支持 USIM/ISIM/CSIM、远程 SIM 配置(套餐下载、SCP03t、通过 SMS-PP 的 OTA)、可同时通过 SIM 触点、USB CCID、蓝牙 LE(兼容 NekokoLPA2、BLE-eSIM、9eSIM)三种方式管理。
+- **亮点**:自带公开的 GSMA SGP.26 测试证书,可安全实验;Rust `no_std` 核心代码同时服务于固件和主机端 Python 测试套件;可选的 Java Card Applet 运行时支持。
+
+### [ESP-SDR(ESPARGOS)](https://github.com/ESPARGOS/esp-sdr)
+<img src="https://raw.githubusercontent.com/ESPARGOS/esp-web-sdr/main/docs/spectrum-demo.jpg" width="420" alt="ESP-WebSDR 浏览器实时频谱与瀑布图"/>
+
+把**一颗普通 ESP32 自带的** WiFi/蓝牙射频模块,直接变成一台纯接收软件定义无线电(SDR)——不需要额外的 SDR 硬件。
+- **核心功能**:通过一条绕过固定功能 WiFi 调制解调器的未公开调试路径,直接采集原始 I/Q 数据;可调谐范围 100–6000MHz(PLL 锁定范围主要在 2.4/5GHz 附近);支持片上 FFT 频谱模式;配套浏览器端刷机工具和实时瀑布图查看器([ESP-WebSDR](https://github.com/ESPARGOS/esp-web-sdr),见上方截图),基于 WebSerial/WebUSB,在 Android 上用 Chrome 也能跑。
+- **亮点**:几乎支持全系列 ESP32 芯片(原版 ESP32 到 C2/C3/C5/C6/C61/H2/S2/S3);如果要持续串流进 Gqrx/GNU Radio,可配合 [SoapyESPSDR](https://github.com/ESPARGOS/SoapyESPSDR) 使用;与上方条目 **#1**(WiFi CSI 感知)和 **#42**(卫星/APT 接收)直接相关——详见该条目更新后的备注。
 
 ---
 
